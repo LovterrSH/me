@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# Local env & editor files
+.env
+.env.*
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Separate GitHub Profile README repo (pushed to LovterrSH/LovterrSH)
+github-profile/
