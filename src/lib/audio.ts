@@ -195,9 +195,9 @@ export class TerminalBgmEngine {
 
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 1024;
-    this.analyser.minDecibels = -86;
+    this.analyser.minDecibels = -74;
     this.analyser.maxDecibels = -18;
-    this.analyser.smoothingTimeConstant = 0.78;
+    this.analyser.smoothingTimeConstant = 0.7;
     this.freqBuf = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
 
     this.master.connect(this.ctx.destination);
@@ -363,7 +363,7 @@ export class TerminalBgmEngine {
     const maxFreq = Math.min(7200, nyquist * 0.6);
     const ratio = maxFreq / minFreq;
 
-    const rawBands = new Float32Array(count);
+    const out: number[] = new Array(count);
 
     for (let i = 0; i < count; i++) {
       const t0 = i / count;
@@ -391,25 +391,15 @@ export class TerminalBgmEngine {
           if (v > peak) peak = v;
         }
         const avg = sum / (hi - lo + 1);
-        energy = peak * 0.55 + avg * 0.45;
+        energy = peak * 0.65 + avg * 0.35;
       }
 
-      // Balanced across left, mid, and right without letting sub-bass dominate
+      // Open vertical contrast so bars rise tall on beats and drop deep between hits
       const t = i / Math.max(1, count - 1);
       const firstBarSoften = i === 0 ? 0.74 : i === 1 ? 0.84 : i === 2 ? 0.93 : 1;
-      const contour = 0.84 + 0.54 * Math.pow(t, 0.95);
-      const shaped = Math.max(0, energy * firstBarSoften * contour - 0.05) / 0.95;
-      rawBands[i] = Math.min(1, shaped);
-    }
-
-    // Light neighbor blend for cohesive wave contour with full vertical contrast
-    const out: number[] = new Array(count);
-    for (let i = 0; i < count; i++) {
-      const prev = rawBands[Math.max(0, i - 1)];
-      const curr = rawBands[i];
-      const next = rawBands[Math.min(count - 1, i + 1)];
-      const blended = prev * 0.14 + curr * 0.72 + next * 0.14;
-      out[i] = Math.min(1, Math.max(0, Math.pow(blended, 1.35)));
+      const contour = 0.86 + 0.56 * Math.pow(t, 0.95);
+      const shaped = Math.min(1, Math.max(0, energy * firstBarSoften * contour - 0.14) / 0.86);
+      out[i] = Math.min(1, Math.max(0, Math.pow(shaped, 1.85)));
     }
     return out;
   }

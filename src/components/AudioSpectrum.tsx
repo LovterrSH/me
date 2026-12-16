@@ -31,7 +31,7 @@ export function AudioSpectrum({
         const next = new Array<number>(BAR_COUNT);
         for (let i = 0; i < BAR_COUNT; i++) {
           const target = Math.max(0.06, raw[i] ?? 0.06);
-          const rate = target > curr[i] ? 0.22 : 0.1;
+          const rate = target > curr[i] ? 0.28 : 0.14;
           curr[i] += (target - curr[i]) * rate;
           next[i] = curr[i];
         }
@@ -106,11 +106,11 @@ export function AudioSpectrum({
       >
         {bins.map((val, i) => {
           const pct = Math.min(100, Math.max(7, Math.round(val * 100)));
-          const isPeak = playing && pct > 66;
+          const isPeak = playing && pct > 62;
           return (
             <div key={i} className="flex-1 h-full flex items-end">
               <div
-                className="w-full rounded-t-[1px] transition-[height] duration-100"
+                className="w-full rounded-t-[1px]"
                 style={{
                   height: `${pct}%`,
                   backgroundColor: isPeak
