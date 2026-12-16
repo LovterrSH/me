@@ -60,10 +60,7 @@ export function App() {
 
   useEffect(() => {
     const meta = getRouteMeta(route);
-    document.title =
-      route === 'home'
-        ? 'LovterrSH // Terminal Portfolio'
-        : `LovterrSH // ${meta.sec} ${meta.label}`;
+    document.title = `$ ${meta.pageTitle} | lovterrsh`;
   }, [route]);
 
   useEffect(() => {

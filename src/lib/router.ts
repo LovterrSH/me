@@ -16,6 +16,7 @@ export interface RouteMeta {
   short: string;
   label: string;
   title: string;
+  pageTitle: string;
 }
 
 export const ROUTES: RouteMeta[] = [
@@ -28,6 +29,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'HOM',
     label: 'HOME',
     title: 'SYSTEM OVERVIEW',
+    pageTitle: 'home',
   },
   {
     id: 'about',
@@ -38,6 +40,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'ABO',
     label: 'ABOUT',
     title: 'PROFILE & MATRIX',
+    pageTitle: 'about',
   },
   {
     id: 'projects',
@@ -48,6 +51,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'PRO',
     label: 'PROJECTS',
     title: 'PROJECT ARCHIVE',
+    pageTitle: 'project',
   },
   {
     id: 'ctf',
@@ -58,6 +62,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'CTF',
     label: 'CTF LOG',
     title: 'CTF & COMPETITIONS',
+    pageTitle: 'ctf',
   },
   {
     id: 'osu',
@@ -68,6 +73,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'OSU',
     label: 'OSU!',
     title: 'OSU! TELEMETRY',
+    pageTitle: 'osu! mania',
   },
   {
     id: 'tools',
@@ -78,6 +84,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'TOO',
     label: 'TOOLS',
     title: 'UTILITIES & WORKBENCH',
+    pageTitle: 'tools',
   },
   {
     id: 'contact',
@@ -88,6 +95,7 @@ export const ROUTES: RouteMeta[] = [
     short: 'CON',
     label: 'CONTACT',
     title: 'CONTACT & CHANNELS',
+    pageTitle: 'contact',
   },
 ];
 
