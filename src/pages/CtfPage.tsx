@@ -147,7 +147,7 @@ export function CtfPage({ onNavigate }: CtfPageProps) {
                 <thead className="sticky top-0 bg-[var(--raised)] z-10">
                   <tr className="border-b border-[var(--line)] text-[10px] tracking-widest uppercase text-[var(--mist)] text-left">
                     <th className="py-2.5 pl-4 pr-2 font-medium">IDX</th>
-                    <th className="py-2.5 px-2 font-medium">YEAR</th>
+                    <th className="py-2.5 px-2 font-medium">DATE</th>
                     <th className="py-2.5 px-2 font-medium">EVENT</th>
                     <th className="py-2.5 px-2 font-medium text-right">PLACE</th>
                     <th className="py-2.5 pl-2 pr-4 font-medium text-right">RATING</th>
@@ -165,8 +165,8 @@ export function CtfPage({ onNavigate }: CtfPageProps) {
                         <td className="py-2.5 pl-4 pr-2 text-[var(--mist)] tabular-nums">
                           [{String(i + 1).padStart(2, '0')}]
                         </td>
-                        <td className="py-2.5 px-2 text-[var(--ink-2)] tabular-nums">
-                          {rec.year}
+                        <td className="py-2.5 px-2 text-[var(--ink-2)] tabular-nums whitespace-nowrap">
+                          {rec.dateTag}
                         </td>
                         <td className="py-2.5 px-2">
                           <span className="text-[var(--ink)] font-medium">{rec.event}</span>
@@ -201,7 +201,7 @@ export function CtfPage({ onNavigate }: CtfPageProps) {
               <div className="p-4 sm:p-5 space-y-4">
                 <div>
                   <div className="font-mono-term text-xs text-[var(--mist)] mb-1">
-                    {selected.team} · {selected.year} · {selected.kind.toUpperCase()}
+                    {selected.team} · {selected.dateTag} {selected.year} · {selected.kind.toUpperCase()}
                   </div>
                   <h2 className="font-term-disp text-xl sm:text-2xl font-bold text-[var(--ink)] leading-tight">
                     {selected.event}
