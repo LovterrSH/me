@@ -25,13 +25,7 @@ function getInitialTheme(): 'dark' | 'light' {
 export function App() {
   const [route, setRoute] = useState<RouteId>(() => pathToRoute(window.location.pathname));
   const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
-  const [booted, setBooted] = useState<boolean>(() => {
-    try {
-      return window.sessionStorage.getItem('lovterrsh-booted') === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [booted, setBooted] = useState<boolean>(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [bgmState, setBgmState] = useState(() => bgmEngine.getSnapshot());
   const [previewSector, setPreviewSector] = useState<RouteId>('home');
@@ -99,11 +93,6 @@ export function App() {
 
   const handleBootDone = useCallback(() => {
     setBooted(true);
-    try {
-      window.sessionStorage.setItem('lovterrsh-booted', '1');
-    } catch {
-      // ignore
-    }
   }, []);
 
   const toggleBgm = useCallback(() => {
@@ -225,7 +214,6 @@ export function App() {
             bgmPlaying={bgmState.playing}
             bgmTitle={bgmState.track.title}
             bgmIndex={bgmState.trackIndex}
-            bgmCount={bgmState.trackCount}
             onToggleBgm={toggleBgm}
             onPrevBgm={prevBgm}
             onNextBgm={nextBgm}

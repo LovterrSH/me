@@ -5,8 +5,6 @@ import { bgmEngine } from '../lib/audio';
 interface AudioSpectrumProps {
   playing: boolean;
   trackTitle: string;
-  trackIndex: number;
-  trackCount: number;
   onTogglePlay: () => void;
   onPrevTrack: () => void;
   onNextTrack: () => void;
@@ -17,8 +15,6 @@ const BAR_COUNT = 28;
 export function AudioSpectrum({
   playing,
   trackTitle,
-  trackIndex,
-  trackCount,
   onTogglePlay,
   onPrevTrack,
   onNextTrack,
@@ -60,9 +56,6 @@ export function AudioSpectrum({
         </button>
 
         <div className="flex items-center gap-1 shrink-0">
-          <span className="text-[10px] text-[var(--mist)] tabular-nums mr-0.5">
-            [{trackIndex + 1}/{trackCount}]
-          </span>
           <button
             type="button"
             onClick={onPrevTrack}

@@ -72,15 +72,48 @@ export const BGM_PLAYLIST: BgmTrack[] = [
 ];
 
 const FILE_GAIN = 0.38;
+const LAST_TRACK_STORAGE_KEY = 'lovterrsh-last-bgm-idx';
+
+function randomInt(maxExclusive: number): number {
+  if (maxExclusive <= 1) return 0;
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] % maxExclusive;
+  }
+  return Math.floor(Math.random() * maxExclusive);
+}
+
+function readLastInitialTrack(): number | undefined {
+  try {
+    const raw = window.localStorage.getItem(LAST_TRACK_STORAGE_KEY);
+    if (raw === null) return undefined;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isInteger(parsed) && parsed >= 0 && parsed < BGM_PLAYLIST.length) {
+      return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return undefined;
+}
+
+function saveLastInitialTrack(idx: number): void {
+  try {
+    window.localStorage.setItem(LAST_TRACK_STORAGE_KEY, String(idx));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function buildShuffleQueue(length: number, avoidFirst?: number): number[] {
   const arr = Array.from({ length }, (_, i) => i);
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = randomInt(i + 1);
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   if (avoidFirst !== undefined && arr.length > 1 && arr[0] === avoidFirst) {
-    const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+    const swapIdx = 1 + randomInt(arr.length - 1);
     [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
   }
   return arr;
@@ -102,11 +135,18 @@ export class TerminalBgmEngine {
   private analyser: AnalyserNode | null = null;
   private audioEl: HTMLAudioElement | null = null;
   private mediaSrc: MediaElementAudioSourceNode | null = null;
-  private queue: number[] = buildShuffleQueue(BGM_PLAYLIST.length);
+  private queue: number[];
   private queuePos = 0;
   private playing = false;
   private muted = false;
+  private pendingSeekRatio: number | null = null;
   private listeners = new Set<Listener>();
+
+  constructor() {
+    const prevFirst = readLastInitialTrack();
+    this.queue = buildShuffleQueue(BGM_PLAYLIST.length, prevFirst);
+    saveLastInitialTrack(this.queue[0] ?? 0);
+  }
 
   private get trackIndex(): number {
     return this.queue[this.queuePos] ?? 0;
@@ -161,6 +201,15 @@ export class TerminalBgmEngine {
 
     this.audioEl = new Audio(this.currentTrack.src);
     this.audioEl.preload = 'auto';
+    this.audioEl.addEventListener('loadedmetadata', () => {
+      if (this.pendingSeekRatio !== null && this.audioEl) {
+        const dur = this.audioEl.duration;
+        if (Number.isFinite(dur) && dur > 0) {
+          this.audioEl.currentTime = this.pendingSeekRatio * dur;
+        }
+        this.pendingSeekRatio = null;
+      }
+    });
     this.audioEl.addEventListener('ended', () => {
       this.nextTrack(true);
     });
@@ -187,6 +236,7 @@ export class TerminalBgmEngine {
   }
 
   private loadCurrentTrack(shouldPlay: boolean): void {
+    saveLastInitialTrack(this.trackIndex);
     if (this.audioEl) {
       this.audioEl.pause();
       this.audioEl.src = this.currentTrack.src;
@@ -269,6 +319,27 @@ export class TerminalBgmEngine {
       return { current: this.audioEl.currentTime || 0, total };
     }
     return { current: 0, total: fallbackTotal };
+  }
+
+  public getProgress(): number {
+    const { current, total } = this.getElapsed();
+    if (!total || total <= 0) return 0;
+    return Math.min(1, Math.max(0, current / total));
+  }
+
+  public seekToRatio(ratio: number): void {
+    const clamped = Math.min(1, Math.max(0, ratio));
+    this.ensureAudio();
+    if (!this.audioEl) return;
+    if (this.audioEl.readyState >= 1 && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0) {
+      this.audioEl.currentTime = clamped * this.audioEl.duration;
+      this.pendingSeekRatio = null;
+    } else {
+      this.pendingSeekRatio = clamped;
+    }
+    if (!this.playing) {
+      this.start();
+    }
   }
 
   public getFrequencyBins(count = 28): number[] {

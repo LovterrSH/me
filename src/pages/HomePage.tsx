@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -9,6 +9,7 @@ import {
 import { WindowFrame } from '../components/WindowFrame';
 import { AudioSpectrum } from '../components/AudioSpectrum';
 import { SectorRadar } from '../components/SectorRadar';
+import { bgmEngine } from '../lib/audio';
 import {
   CTF_RECORDS,
   CTF_TEAM,
@@ -30,7 +31,6 @@ interface HomePageProps {
   bgmPlaying: boolean;
   bgmTitle: string;
   bgmIndex: number;
-  bgmCount: number;
   onToggleBgm: () => void;
   onPrevBgm: () => void;
   onNextBgm: () => void;
@@ -107,7 +107,6 @@ export function HomePage({
   bgmPlaying,
   bgmTitle,
   bgmIndex,
-  bgmCount,
   onToggleBgm,
   onPrevBgm,
   onNextBgm,
@@ -117,6 +116,27 @@ export function HomePage({
   );
   const [visualHover, setVisualHover] = useState(false);
   const [visualPan, setVisualPan] = useState({ x: 0, y: 0 });
+  const [bgmProgress, setBgmProgress] = useState(() => bgmEngine.getProgress());
+
+  useEffect(() => {
+    let raf = 0;
+    const syncProgress = () => {
+      setBgmProgress(bgmEngine.getProgress());
+      if (bgmPlaying) {
+        raf = window.requestAnimationFrame(syncProgress);
+      }
+    };
+    syncProgress();
+    return () => window.cancelAnimationFrame(raf);
+  }, [bgmPlaying, bgmIndex]);
+
+  const handleTimelineScrub = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = (e.clientX - rect.left) / rect.width;
+    bgmEngine.seekToRatio(ratio);
+    setBgmProgress(Math.min(1, Math.max(0, ratio)));
+  };
 
   const handleVisualMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -333,8 +353,6 @@ export function HomePage({
         <AudioSpectrum
           playing={bgmPlaying}
           trackTitle={bgmTitle}
-          trackIndex={bgmIndex}
-          trackCount={bgmCount}
           onTogglePlay={onToggleBgm}
           onPrevTrack={onPrevBgm}
           onNextTrack={onNextBgm}
@@ -415,8 +433,12 @@ export function HomePage({
       >
         <div className="flex-1 min-h-0 flex flex-col border border-[var(--line)] rounded-[2px] bg-[var(--sunk)] overflow-x-auto">
           <div className="min-w-[500px] flex-1 flex flex-col min-h-0">
-            {/* 5-Column 2026 Campaign Header */}
-            <div className="grid grid-cols-5 border-b border-[var(--line)] font-mono-term text-[10px] text-[var(--mist)] shrink-0">
+            {/* 5-Column 2026 Campaign Header (clickable ruler to scrub BGM playhead) */}
+            <div
+              onClick={handleTimelineScrub}
+              title="Click timeline ruler to seek BGM"
+              className="grid grid-cols-5 border-b border-[var(--line)] font-mono-term text-[10px] text-[var(--mist)] shrink-0 cursor-pointer select-none hover:bg-[var(--raised)]/40 transition-colors"
+            >
               {TIMELINE_COLUMNS.map((col) => (
                 <div
                   key={col.key}
@@ -428,7 +450,7 @@ export function HomePage({
               ))}
             </div>
 
-            {/* 4 Staggered Gantt Event Lanes — slim centered timeline bars with subtle horizontal lane guides */}
+            {/* 4 Staggered Gantt Event Lanes — slim centered timeline bars + live BGM playhead */}
             <div className="relative flex-1 py-0.5 grid grid-rows-4 min-h-0">
               <div className="pointer-events-none absolute inset-0 grid grid-cols-5">
                 {TIMELINE_COLUMNS.map((col) => (
@@ -438,6 +460,21 @@ export function HomePage({
                   />
                 ))}
               </div>
+
+              {/* DAW-style vertical BGM progress playhead (visible while playing or scrubbed) */}
+              {bgmPlaying || bgmProgress > 0.001 ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 bottom-0 z-20 -translate-x-1/2 flex flex-col items-center"
+                  style={{ left: `${(bgmProgress * 100).toFixed(3)}%` }}
+                >
+                  <span
+                    className="block w-2.5 h-[7px] bg-[var(--accent)] shrink-0"
+                    style={{ clipPath: 'polygon(12% 0%, 88% 0%, 100% 35%, 50% 100%, 0% 35%)' }}
+                  />
+                  <span className="block w-[1.5px] flex-1 bg-[var(--ink)]/90 shadow-[0_0_8px_var(--accent)]" />
+                </div>
+              ) : null}
 
               {TIMELINE_LANES.map((lane) => {
                 const laneBars = TIMELINE_BARS.filter((b) => b.lane === lane);
