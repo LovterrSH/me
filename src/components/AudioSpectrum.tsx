@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SkipBack, SkipForward } from 'lucide-react';
 import { bgmEngine } from '../lib/audio';
 
@@ -20,15 +20,29 @@ export function AudioSpectrum({
   onNextTrack,
 }: AudioSpectrumProps) {
   const [bins, setBins] = useState<number[]>(() => new Array(BAR_COUNT).fill(0.06));
+  const smoothRef = useRef<Float32Array>(new Float32Array(BAR_COUNT).fill(0.06));
 
   useEffect(() => {
     let raf = 0;
     const loop = () => {
+      const curr = smoothRef.current;
       if (playing) {
-        const next = bgmEngine.getFrequencyBins(BAR_COUNT);
-        setBins(next.map((v, i) => Math.max(0.07, v * (0.85 + 0.25 * Math.sin(i * 0.4)))));
+        const raw = bgmEngine.getFrequencyBins(BAR_COUNT);
+        const next = new Array<number>(BAR_COUNT);
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const target = Math.max(0.06, raw[i] ?? 0.06);
+          const rate = target > curr[i] ? 0.22 : 0.1;
+          curr[i] += (target - curr[i]) * rate;
+          next[i] = curr[i];
+        }
+        setBins(next);
       } else {
-        setBins((prev) => prev.map((v) => Math.max(0.06, v * 0.86)));
+        const next = new Array<number>(BAR_COUNT);
+        for (let i = 0; i < BAR_COUNT; i++) {
+          curr[i] = Math.max(0.06, curr[i] * 0.88);
+          next[i] = curr[i];
+        }
+        setBins(next);
       }
       raf = window.requestAnimationFrame(loop);
     };
@@ -91,12 +105,12 @@ export function AudioSpectrum({
         className="flex-1 min-h-[34px] flex items-end gap-[3px] px-1.5 pt-1.5 pb-1 bg-[var(--sunk)] border border-[var(--line-soft)] hover:border-[var(--accent)]/60 rounded-[2px] cursor-pointer transition-colors"
       >
         {bins.map((val, i) => {
-          const pct = Math.min(100, Math.max(8, Math.round(val * 100)));
-          const isPeak = pct > 62;
+          const pct = Math.min(100, Math.max(7, Math.round(val * 100)));
+          const isPeak = playing && pct > 66;
           return (
             <div key={i} className="flex-1 h-full flex items-end">
               <div
-                className="w-full rounded-t-[1px] transition-[height] duration-75"
+                className="w-full rounded-t-[1px] transition-[height] duration-100"
                 style={{
                   height: `${pct}%`,
                   backgroundColor: isPeak

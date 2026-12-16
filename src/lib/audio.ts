@@ -133,6 +133,7 @@ export class TerminalBgmEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private analyser: AnalyserNode | null = null;
+  private freqBuf: Uint8Array<ArrayBuffer> | null = null;
   private audioEl: HTMLAudioElement | null = null;
   private mediaSrc: MediaElementAudioSourceNode | null = null;
   private queue: number[];
@@ -193,11 +194,13 @@ export class TerminalBgmEngine {
     this.master.gain.value = this.muted ? 0 : FILE_GAIN;
 
     this.analyser = this.ctx.createAnalyser();
-    this.analyser.fftSize = 128;
-    this.analyser.smoothingTimeConstant = 0.8;
+    this.analyser.fftSize = 1024;
+    this.analyser.minDecibels = -86;
+    this.analyser.maxDecibels = -18;
+    this.analyser.smoothingTimeConstant = 0.78;
+    this.freqBuf = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
 
-    this.master.connect(this.analyser);
-    this.analyser.connect(this.ctx.destination);
+    this.master.connect(this.ctx.destination);
 
     this.audioEl = new Audio(this.currentTrack.src);
     this.audioEl.preload = 'auto';
@@ -214,8 +217,10 @@ export class TerminalBgmEngine {
       this.nextTrack(true);
     });
 
+    // Tap analyser pre-fader so FILE_GAIN attenuation does not compress FFT dynamic range
     this.mediaSrc = this.ctx.createMediaElementSource(this.audioEl);
     this.mediaSrc.connect(this.master);
+    this.mediaSrc.connect(this.analyser);
   }
 
   private playCurrentElement(): void {
@@ -343,15 +348,68 @@ export class TerminalBgmEngine {
   }
 
   public getFrequencyBins(count = 28): number[] {
-    if (!this.analyser || !this.playing) {
+    if (!this.analyser || !this.ctx || !this.playing || this.muted) {
       return new Array(count).fill(0);
     }
-    const data = new Uint8Array(this.analyser.frequencyBinCount);
-    this.analyser.getByteFrequencyData(data);
-    const out: number[] = [];
+    if (!this.freqBuf || this.freqBuf.length !== this.analyser.frequencyBinCount) {
+      this.freqBuf = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
+    }
+    this.analyser.getByteFrequencyData(this.freqBuf);
+
+    const data = this.freqBuf;
+    const binCount = data.length;
+    const nyquist = this.ctx.sampleRate / 2;
+    const minFreq = 58;
+    const maxFreq = Math.min(7200, nyquist * 0.6);
+    const ratio = maxFreq / minFreq;
+
+    const rawBands = new Float32Array(count);
+
     for (let i = 0; i < count; i++) {
-      const idx = Math.floor((i / count) * (data.length * 0.72));
-      out.push(data[idx] / 255);
+      const t0 = i / count;
+      const t1 = (i + 1) / count;
+      const f0 = minFreq * Math.pow(ratio, t0);
+      const f1 = minFreq * Math.pow(ratio, t1);
+
+      const pos0 = Math.max(1, Math.min(binCount - 1, (f0 / nyquist) * binCount));
+      const pos1 = Math.max(pos0, Math.min(binCount - 1, (f1 / nyquist) * binCount));
+
+      let energy = 0;
+      if (pos1 - pos0 < 1.15) {
+        const center = (pos0 + pos1) * 0.5;
+        const idx = Math.min(binCount - 2, Math.floor(center));
+        const frac = center - idx;
+        energy = (data[idx] * (1 - frac) + data[idx + 1] * frac) / 255;
+      } else {
+        const lo = Math.floor(pos0);
+        const hi = Math.min(binCount - 1, Math.ceil(pos1));
+        let sum = 0;
+        let peak = 0;
+        for (let b = lo; b <= hi; b++) {
+          const v = data[b] / 255;
+          sum += v;
+          if (v > peak) peak = v;
+        }
+        const avg = sum / (hi - lo + 1);
+        energy = peak * 0.55 + avg * 0.45;
+      }
+
+      // Balanced across left, mid, and right without letting sub-bass dominate
+      const t = i / Math.max(1, count - 1);
+      const firstBarSoften = i === 0 ? 0.74 : i === 1 ? 0.84 : i === 2 ? 0.93 : 1;
+      const contour = 0.84 + 0.54 * Math.pow(t, 0.95);
+      const shaped = Math.max(0, energy * firstBarSoften * contour - 0.05) / 0.95;
+      rawBands[i] = Math.min(1, shaped);
+    }
+
+    // Light neighbor blend for cohesive wave contour with full vertical contrast
+    const out: number[] = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const prev = rawBands[Math.max(0, i - 1)];
+      const curr = rawBands[i];
+      const next = rawBands[Math.min(count - 1, i + 1)];
+      const blended = prev * 0.14 + curr * 0.72 + next * 0.14;
+      out[i] = Math.min(1, Math.max(0, Math.pow(blended, 1.35)));
     }
     return out;
   }
