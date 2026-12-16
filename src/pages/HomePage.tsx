@@ -428,8 +428,8 @@ export function HomePage({
               ))}
             </div>
 
-            {/* 4 Staggered Gantt Event Lanes — auto-scales cleanly from 720p windowed to 1080p fullscreen */}
-            <div className="relative flex-1 py-1.5 px-1 grid grid-rows-4 gap-1 min-h-0">
+            {/* 4 Staggered Gantt Event Lanes — slim centered timeline bars with subtle horizontal lane guides */}
+            <div className="relative flex-1 py-0.5 grid grid-rows-4 min-h-0">
               <div className="pointer-events-none absolute inset-0 grid grid-cols-5">
                 {TIMELINE_COLUMNS.map((col) => (
                   <div
@@ -442,7 +442,10 @@ export function HomePage({
               {TIMELINE_LANES.map((lane) => {
                 const laneBars = TIMELINE_BARS.filter((b) => b.lane === lane);
                 return (
-                  <div key={lane} className="relative min-h-[20px]">
+                  <div
+                    key={lane}
+                    className="relative border-b last:border-b-0 border-[var(--line-soft)]/45 min-h-[24px]"
+                  >
                     {laneBars.map((bar) => {
                       const leftPct = (bar.startCol / totalCols) * 100;
                       const widthPct = ((bar.endCol - bar.startCol) / totalCols) * 100;
@@ -469,7 +472,7 @@ export function HomePage({
                             left: `${leftPct}%`,
                             width: `${widthPct}%`,
                           }}
-                          className={`absolute inset-y-0 px-2 rounded-[2px] border font-mono-term text-[10px] [@media(min-height:860px)]:text-[11px] flex items-center text-left cursor-pointer transition-all overflow-hidden ${barBg} ${
+                          className={`absolute top-1/2 -translate-y-1/2 h-[21px] [@media(min-height:860px)]:h-[24px] px-2 rounded-[2px] border font-mono-term text-[10px] [@media(min-height:860px)]:text-[11px] flex items-center text-left cursor-pointer transition-all overflow-hidden ${barBg} ${
                             isSel
                               ? 'ring-1 ring-[var(--ink)] font-bold z-10'
                               : 'opacity-85 hover:opacity-100'
