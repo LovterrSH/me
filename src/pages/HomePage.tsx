@@ -9,6 +9,7 @@ import {
 import { WindowFrame } from '../components/WindowFrame';
 import { AudioSpectrum } from '../components/AudioSpectrum';
 import { SectorRadar } from '../components/SectorRadar';
+import { SocialBrandIcon } from '../components/BrandIcons';
 import { bgmEngine } from '../lib/audio';
 import {
   CTF_RECORDS,
@@ -37,65 +38,73 @@ interface HomePageProps {
 }
 
 const SECTORS = ROUTES.filter((r) => r.id !== 'home');
-const TIMELINE_LANES = [0, 1, 2, 3] as const;
+const TIMELINE_LANES = [0, 1, 2, 3, 4, 5] as const;
 
 interface SectorVisualMeta {
-  headline: string;
+  title: string;
   sub: string;
-  metric: string;
   bgImage: string;
   bgPosition: string;
+  creditName: string;
+  creditUrl: string;
 }
 
 const SECTOR_VISUALS: Record<RouteId, SectorVisualMeta> = {
   home: {
-    headline: 'LovterrSH // Terminal Workspace',
-    sub: 'Hover any sector menu to preview modules, or click through to explore projects, CTF logs, osu!mania 4K, and tools.',
-    metric: '7 SECTORS // LIVE SHELL',
+    title: 'Backend Engineer',
+    sub: 'Go · TypeScript · PHP · occasional full-stack',
     bgImage: '/backgrounds/home.jpg',
     bgPosition: '62% 28%',
+    creditName: 'ashima',
+    creditUrl: 'https://www.pixiv.net/en/artworks/133535742',
   },
   about: {
-    headline: 'Operator Dossier & Stack Matrix',
-    sub: 'Backend engineer (currently working) — Go, TypeScript, PHP, and occasional full-stack web builds.',
-    metric: '4 DOMAINS // ARCH + HYPR',
+    title: 'About Me',
+    sub: 'Backend Engineer · CTF · osu!mania 4K',
     bgImage: '/backgrounds/about.jpg',
     bgPosition: '70% 30%',
+    creditName: 'Pilot Webber',
+    creditUrl: 'https://www.pixiv.net/en/users/24211736',
   },
   projects: {
-    headline: 'Production Systems & Open-Source Repos',
-    sub: 'Production microservices, JagaWarga (IOFest), LSP SMKN 24 Portal, Trava (Go/Flutter), StockGo.',
-    metric: `${PROJECTS.length} ARCHIVED ENTRIES`,
+    title: 'Projects',
+    sub: `${PROJECTS.length} archived builds & open-source repos`,
     bgImage: '/backgrounds/projects.jpg',
     bgPosition: '42% 38%',
+    creditName: '@Kokoya_art',
+    creditUrl: 'https://x.com/Kokoya_art/status/2116075615304798407',
   },
   ctf: {
-    headline: 'kumapens CTFtime Campaign & Competitions',
-    sub: `Ranked ${CTF_TEAM.countryRank2026} Indonesia / ${CTF_TEAM.globalRank2026} Global in 2026 (${CTF_TEAM.ratingPoints2026} pts) plus ARA 7.0 Finalist.`,
-    metric: `${CTF_RECORDS.length} COMPETITION RECORDS`,
+    title: 'CTF Log',
+    sub: `kumapens · ${CTF_TEAM.countryRank2026} ID · ${CTF_RECORDS.length} events`,
     bgImage: '/backgrounds/ctf.jpg',
     bgPosition: '72% 58%',
+    creditName: 'Pilot Webber',
+    creditUrl: 'https://www.pixiv.net/en/users/24211736',
   },
   osu: {
-    headline: 'osu!mania 4K & Roblox Telemetry',
-    sub: `${OSU_PROFILE.globalRank} Global (${OSU_PROFILE.countryRank} ID) · ${OSU_PROFILE.pp} pp · ${OSU_PROFILE.accuracy} acc · 626pp top play.`,
-    metric: `${OSU_PROFILE.playCount} PLAYS // ROBLOX`,
+    title: 'osu!mania 4K',
+    sub: `${OSU_PROFILE.countryRank} ID · ${OSU_PROFILE.pp} pp · Roblox`,
     bgImage: '/backgrounds/osu.jpg',
     bgPosition: '50% 35%',
+    creditName: 'rebecca',
+    creditUrl: 'https://www.pixiv.net/en/artworks/109922665',
   },
   tools: {
-    headline: 'Browser Terminal Utilities & Calculators',
-    sub: 'Offline CTF codec (Base64/Hex/XOR/SHA-256), osu!mania 4K accuracy & snap-to-BPM calc, CLI cheatsheet.',
-    metric: '4 WORKBENCHES',
+    title: 'Tools',
+    sub: 'CTF codec, osu! calc & CLI ref',
     bgImage: '/backgrounds/tools.jpg',
     bgPosition: '66% 32%',
+    creditName: 'Pilot Webber',
+    creditUrl: 'https://www.pixiv.net/en/users/24211736',
   },
   contact: {
-    headline: 'Direct Inquiry & Social Channels',
-    sub: 'Available for web projects, backend APIs, or full-stack collaborations. Linked to GitHub, CTFtime, osu!, and Roblox.',
-    metric: 'INDONESIA // UTC+7',
+    title: 'Contact',
+    sub: 'Web projects, APIs & full-stack inquiries',
     bgImage: '/backgrounds/contact.jpg',
     bgPosition: '50% 38%',
+    creditName: 'mzhu',
+    creditUrl: 'https://x.com/mzhu112646',
   },
 };
 
@@ -232,77 +241,77 @@ export function HomePage({
             }}
           />
 
-          {/* Top HUD coordinates + compact header badge */}
+          {/* Top HUD coordinates + compact header badge + top-right artist credit pill */}
           <div className="relative z-10 px-3 pt-2.5 space-y-2">
-            <div className="flex items-center justify-between font-mono-term text-[10px] tracking-wider text-[#b7cae3]">
+            <div className="flex items-center justify-between gap-2 font-mono-term text-[10px] tracking-wider text-[#b7cae3]">
               <span>LOVTERRSH // ID-{currentSector.sec}</span>
               <span>{PROFILE.coordinates}</span>
             </div>
 
-            <div className="inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] border border-[#2d3b52]/85 bg-[#0a0f18]/75 backdrop-blur-[3px]">
-              <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-[2px] border border-[#38bdf8]/75 bg-[#10151f] overflow-hidden shrink-0">
-                <img
-                  src={PROFILE.avatar}
-                  alt={PROFILE.handle}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="font-mono-term text-[9px] text-[#34d399]">
-                  $ whoami --sector={currentSector.id}
+            <div className="flex items-start justify-between gap-2">
+              <div className="inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-[2px] border border-[#2d3b52]/85 bg-[#0a0f18]/75 backdrop-blur-[3px] min-w-0">
+                <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-[2px] border border-[#38bdf8]/75 bg-[#10151f] overflow-hidden shrink-0">
+                  <img
+                    src={PROFILE.avatar}
+                    alt={PROFILE.handle}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <h1 className="font-term-disp text-lg xl:text-xl font-extrabold tracking-tight text-[#e4eef9] leading-none flex items-center gap-1 mt-0.5">
-                  <span className="text-[#5cd0ff]">&gt;</span>
-                  <span>{PROFILE.handle}</span>
-                  <span className="inline-block w-2 h-3.5 xl:h-4 bg-[#38bdf8] cursor-blink ml-0.5" />
-                </h1>
-                <div className="font-mono-term text-[10px] text-[#9eb4d1] mt-0.5">
-                  [{currentSector.sec}] {currentSector.cmd}
+                <div className="min-w-0">
+                  <div className="font-mono-term text-[9px] text-[#34d399]">
+                    $ whoami
+                  </div>
+                  <h1 className="font-term-disp text-lg xl:text-xl font-extrabold tracking-tight text-[#e4eef9] leading-none flex items-center gap-1 mt-0.5">
+                    <span className="text-[#5cd0ff]">&gt;</span>
+                    <span>{PROFILE.handle}</span>
+                    <span className="inline-block w-2 h-3.5 xl:h-4 bg-[#38bdf8] cursor-blink ml-0.5" />
+                  </h1>
+                  <div className="font-mono-term text-[10px] text-[#9eb4d1] mt-0.5 truncate">
+                    {currentSector.cmd}
+                  </div>
                 </div>
               </div>
+
+              {/* Artist credit positioned top-right (distinct from bottom-footer credit placement) */}
+              <a
+                href={currentVisual.creditUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={`Artwork by ${currentVisual.creditName}`}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] border border-[#2d3b52]/80 bg-[#0a0f18]/75 hover:border-[#38bdf8] backdrop-blur-[3px] font-mono-term text-[9.5px] text-[#b7cae3] hover:text-[#5cd0ff] transition-colors no-underline shrink-0"
+              >
+                <span className="text-[#7b92b2]">art:</span>
+                <span className="font-semibold">{currentVisual.creditName}</span>
+                <ExternalLink className="w-2.5 h-2.5 opacity-80" />
+              </a>
             </div>
           </div>
 
-          {/* Bottom anchored terminal sector readout + role + controls */}
-          <div className="relative z-10 px-3 pb-2.5 pt-2 bg-[#070a0f]/84 backdrop-blur-[4px] border-t border-[#222c3e]/90 space-y-2">
-            <div className="space-y-0.5">
-              <div className="flex items-center justify-between gap-2 font-mono-term text-[10px]">
-                <span className="text-[#5cd0ff] font-bold uppercase tracking-wider whitespace-nowrap">
-                  $ {currentSector.cmd}
-                </span>
-                <span className="text-[#34d399] truncate">{currentVisual.metric}</span>
-              </div>
-              <div className="font-term-disp text-xs font-bold text-[#e4eef9] leading-snug truncate">
-                {currentVisual.headline}
-              </div>
-              <p className="font-prose text-[11px] text-[#a5b9d4] leading-snug m-0 line-clamp-2">
-                {currentVisual.sub}
-              </p>
-            </div>
-
-            <div className="border-t border-[#222c3e] pt-1.5 flex items-end justify-between gap-2">
+          {/* Concise bottom card — minimal & unobstructed */}
+          <div className="relative z-10 px-3 pb-2.5 pt-2 bg-[#070a0f]/82 backdrop-blur-[4px] border-t border-[#222c3e]/90 space-y-2">
+            <div className="flex items-end justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-mono-term text-[9px] tracking-widest uppercase text-[#7b92b2]">
-                  ROLE // CURRENTLY WORKING
+                <div className="font-mono-term text-[9.5px] tracking-wider uppercase text-[#5cd0ff] font-bold">
+                  $ {currentSector.cmd}
                 </div>
-                <div className="font-mono-term text-[11px] xl:text-xs font-semibold text-[#e4eef9] leading-snug truncate">
-                  Backend Engineer (Currently Working)
+                <div className="font-term-disp text-sm xl:text-base font-bold text-[#e4eef9] leading-tight truncate mt-0.5">
+                  {currentVisual.title}
                 </div>
-                <div className="font-mono-term text-[9.5px] text-[#9eb4d1] truncate">
-                  Microservices &amp; APIs · occasional full-stack
+                <div className="font-mono-term text-[10.5px] text-[#9eb4d1] truncate mt-0.5">
+                  {currentVisual.sub}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate(activeSector === 'home' ? 'about' : activeSector)}
-                className="btn-accent shrink-0 !py-1 !px-2.5 !text-[11px]"
+                className="btn-accent shrink-0 !py-1.5 !px-2.5 !text-[11px]"
               >
                 <span>{activeSector === 'home' ? 'ABOUT' : 'OPEN'}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="flex items-center justify-between font-mono-term text-[10.5px] text-[#7b92b2]">
+            <div className="pt-1.5 border-t border-[#222c3e]/80 flex items-center justify-between font-mono-term text-[10.5px] text-[#7b92b2]">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -394,9 +403,10 @@ export function HomePage({
                 target="_blank"
                 rel="noreferrer"
                 title={`${s.label}: ${s.handle}`}
-                className="btn-term !px-2 !py-0.5 !text-[10px] font-bold no-underline"
+                className="btn-term !px-2 !py-0.5 !text-[10px] font-bold no-underline !gap-1"
               >
-                {s.short}
+                <SocialBrandIcon id={s.id} className="w-3 h-3 text-[var(--accent-text)] shrink-0" />
+                <span>{s.short}</span>
               </a>
             ))}
           </div>
@@ -432,31 +442,35 @@ export function HomePage({
         bodyClassName="p-2.5 xl:p-3 flex flex-col justify-between gap-2 h-full min-h-0"
       >
         <div className="flex-1 min-h-0 flex flex-col border border-[var(--line)] rounded-[2px] bg-[var(--sunk)] overflow-x-auto">
-          <div className="min-w-[500px] flex-1 flex flex-col min-h-0">
-            {/* 5-Column 2026 Campaign Header (clickable ruler to scrub BGM playhead) */}
+          <div className="min-w-[600px] flex-1 flex flex-col min-h-0">
+            {/* Full 12-Month 2026 Calendar Header (JAN..DEC, clickable ruler to scrub BGM playhead) */}
             <div
               onClick={handleTimelineScrub}
               title="Click timeline ruler to seek BGM"
-              className="grid grid-cols-5 border-b border-[var(--line)] font-mono-term text-[10px] text-[var(--mist)] shrink-0 cursor-pointer select-none hover:bg-[var(--raised)]/40 transition-colors"
+              className="grid grid-cols-12 border-b border-[var(--line)] font-mono-term text-[9.5px] xl:text-[10px] text-[var(--mist)] shrink-0 cursor-pointer select-none hover:bg-[var(--raised)]/40 transition-colors"
             >
               {TIMELINE_COLUMNS.map((col) => (
                 <div
                   key={col.key}
-                  className="px-2 py-1 border-r last:border-r-0 border-[var(--line-soft)] flex justify-between"
+                  className="px-1.5 py-1 border-r last:border-r-0 border-[var(--line-soft)] flex items-center justify-between"
                 >
                   <span className="text-[var(--ink-2)] font-semibold">{col.label}</span>
-                  <span>{col.sub}</span>
+                  {col.key === 'dec' ? (
+                    <span className="hidden xl:inline text-[8.5px] text-[var(--accent-text)]">
+                      NOW
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>
 
-            {/* 4 Staggered Gantt Event Lanes — slim centered timeline bars + live BGM playhead */}
-            <div className="relative flex-1 py-0.5 grid grid-rows-4 min-h-0">
-              <div className="pointer-events-none absolute inset-0 grid grid-cols-5">
+            {/* 6 Staggered Calendar Lanes — exact proportional day widths + non-overlapping labels + live BGM playhead */}
+            <div className="relative flex-1 py-0.5 grid grid-rows-6 min-h-0">
+              <div className="pointer-events-none absolute inset-0 grid grid-cols-12">
                 {TIMELINE_COLUMNS.map((col) => (
                   <div
                     key={col.key}
-                    className="border-r last:border-r-0 border-[var(--line-soft)]/70"
+                    className="border-r last:border-r-0 border-[var(--line-soft)]/55"
                   />
                 ))}
               </div>
@@ -481,20 +495,29 @@ export function HomePage({
                 return (
                   <div
                     key={lane}
-                    className="relative border-b last:border-b-0 border-[var(--line-soft)]/45 min-h-[24px]"
+                    className="relative border-b last:border-b-0 border-[var(--line-soft)]/40 min-h-[18px]"
                   >
                     {laneBars.map((bar) => {
                       const leftPct = (bar.startCol / totalCols) * 100;
                       const widthPct = ((bar.endCol - bar.startCol) / totalCols) * 100;
                       const isSel = bar.id === selectedBar.id;
+                      const minBarPx = bar.days >= 10 ? 0 : bar.days >= 3 ? 11 : bar.days === 2 ? 8 : 6;
                       const barBg =
                         bar.tone === 'accent'
-                          ? 'bg-[var(--accent-tint)] border-[var(--accent)] text-[var(--ink)]'
+                          ? 'bg-[var(--accent-tint)] border-[var(--accent)]'
                           : bar.tone === 'gold'
-                            ? 'bg-[var(--gold-tint)] border-[var(--gold)] text-[var(--ink)]'
+                            ? 'bg-[var(--gold-tint)] border-[var(--gold)]'
                             : bar.tone === 'jade'
-                              ? 'bg-[var(--jade-tint)] border-[var(--jade)] text-[var(--ink)]'
-                              : 'bg-[var(--azure-tint)] border-[var(--azure)] text-[var(--ink)]';
+                              ? 'bg-[var(--jade-tint)] border-[var(--jade)]'
+                              : 'bg-[var(--azure-tint)] border-[var(--azure)]';
+                      const solidFill =
+                        bar.tone === 'accent'
+                          ? 'bg-[var(--accent)]/45 border-[var(--accent)]'
+                          : bar.tone === 'gold'
+                            ? 'bg-[var(--gold)]/45 border-[var(--gold)]'
+                            : bar.tone === 'jade'
+                              ? 'bg-[var(--jade)]/45 border-[var(--jade)]'
+                              : 'bg-[var(--azure)]/45 border-[var(--azure)]';
 
                       return (
                         <button
@@ -505,17 +528,27 @@ export function HomePage({
                             onSelectSector('ctf');
                           }}
                           onClick={() => onNavigate('ctf')}
+                          title={`${bar.label} · ${bar.period} (${bar.days}d)`}
                           style={{
                             left: `${leftPct}%`,
                             width: `${widthPct}%`,
+                            minWidth: minBarPx ? `${minBarPx}px` : undefined,
                           }}
-                          className={`absolute top-1/2 -translate-y-1/2 h-[21px] [@media(min-height:860px)]:h-[24px] px-2 rounded-[2px] border font-mono-term text-[10px] [@media(min-height:860px)]:text-[11px] flex items-center text-left cursor-pointer transition-all overflow-hidden ${barBg} ${
-                            isSel
-                              ? 'ring-1 ring-[var(--ink)] font-bold z-10'
-                              : 'opacity-85 hover:opacity-100'
-                          }`}
+                          className={`group absolute top-1/2 -translate-y-1/2 h-[15px] [@media(min-height:860px)]:h-[18px] rounded-[2px] border cursor-pointer transition-all overflow-visible p-0 ${
+                            bar.days >= 10 ? barBg : solidFill
+                          } ${isSel ? 'ring-1 ring-[var(--ink)] z-10 opacity-100' : 'opacity-90 hover:opacity-100'}`}
                         >
-                          <span className="truncate">{bar.label}</span>
+                          <span
+                            className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-mono-term text-[9.5px] [@media(min-height:860px)]:text-[10.5px] leading-none transition-colors ${
+                              bar.labelSide === 'left' ? 'right-full pr-1.5 text-right' : 'left-full pl-1.5 text-left'
+                            } ${
+                              isSel
+                                ? 'text-[var(--ink)] font-bold'
+                                : 'text-[var(--ink-2)] group-hover:text-[var(--ink)]'
+                            }`}
+                          >
+                            {bar.label}
+                          </span>
                         </button>
                       );
                     })}

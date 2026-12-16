@@ -4,11 +4,10 @@ import {
   Briefcase,
   Cpu,
   ExternalLink,
-  Flag,
   FolderGit2,
-  Gamepad2,
 } from 'lucide-react';
 import { WindowFrame } from '../components/WindowFrame';
+import { CtfTimeIcon, OsuIcon, RobloxIcon } from '../components/BrandIcons';
 import {
   CTF_RECORDS,
   CTF_TEAM,
@@ -112,8 +111,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 {(
                   [
                     { id: 'projects', label: 'PROJECTS', icon: FolderGit2 },
-                    { id: 'ctf', label: 'CTF LOG', icon: Flag },
-                    { id: 'osu', label: 'OSU! 4K', icon: Gamepad2 },
+                    { id: 'ctf', label: 'CTF LOG', icon: CtfTimeIcon },
+                    { id: 'osu', label: 'OSU! 4K', icon: OsuIcon },
                   ] as const
                 ).map((item) => {
                   const Icon = item.icon;
@@ -206,12 +205,15 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                     rel="noreferrer"
                     className="flex items-center justify-between px-2 py-1.5 [@media(min-height:860px)]:p-2 rounded-[2px] border border-[var(--line-soft)] bg-[var(--sunk)] hover:border-[var(--accent)] transition-colors no-underline"
                   >
-                    <div>
-                      <div className="font-mono-term text-xs font-semibold text-[var(--ink)]">
-                        Roblox — {ROBLOX_PROFILE.displayName}
-                      </div>
-                      <div className="text-[11px] [@media(min-height:860px)]:text-xs text-[var(--ink-2)] mt-0.5">
-                        {ROBLOX_PROFILE.username} · ID #{ROBLOX_PROFILE.userId}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <RobloxIcon className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-mono-term text-xs font-semibold text-[var(--ink)] truncate">
+                          Roblox — {ROBLOX_PROFILE.displayName}
+                        </div>
+                        <div className="text-[11px] [@media(min-height:860px)]:text-xs text-[var(--ink-2)] mt-0.5 truncate">
+                          {ROBLOX_PROFILE.username} · ID #{ROBLOX_PROFILE.userId}
+                        </div>
                       </div>
                     </div>
                     <ExternalLink className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
@@ -222,7 +224,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <div className="border border-[var(--line)] rounded-[3px] bg-[var(--raised)] p-2.5 [@media(min-height:860px)]:p-3.5 space-y-1.5 [@media(min-height:860px)]:space-y-2">
                 <div className="flex items-center justify-between font-mono-term text-[10.5px] [@media(min-height:860px)]:text-[11px] font-bold tracking-wider text-[var(--accent-text)]">
                   <span className="flex items-center gap-2">
-                    <Flag className="w-3.5 h-3.5" />
+                    <CtfTimeIcon className="w-3.5 h-3.5" />
                     <span>COMPETITIVE HIGHLIGHTS</span>
                   </span>
                   <span className="text-[var(--gold)]">{CTF_TEAM.countryRank2026} ID</span>
@@ -253,12 +255,15 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                     onClick={() => onNavigate('osu')}
                     className="w-full text-left px-2 py-1 [@media(min-height:860px)]:p-2 rounded-[2px] border border-[var(--line-soft)] bg-[var(--sunk)] hover:border-[var(--accent)] cursor-pointer transition-colors flex items-center justify-between gap-2"
                   >
-                    <div>
-                      <div className="font-mono-term text-xs font-semibold text-[var(--ink)]">
-                        {OSU_PROFILE.mode}
-                      </div>
-                      <div className="text-[10px] [@media(min-height:860px)]:text-[10.5px] font-mono-term text-[var(--mist)]">
-                        {OSU_PROFILE.pp} pp · {OSU_PROFILE.accuracy} acc
+                    <div className="flex items-center gap-2 min-w-0">
+                      <OsuIcon className="w-4 h-4 text-[var(--jade)] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-mono-term text-xs font-semibold text-[var(--ink)]">
+                          {OSU_PROFILE.mode}
+                        </div>
+                        <div className="text-[10px] [@media(min-height:860px)]:text-[10.5px] font-mono-term text-[var(--mist)]">
+                          {OSU_PROFILE.pp} pp · {OSU_PROFILE.accuracy} acc
+                        </div>
                       </div>
                     </div>
                     <span className="font-mono-term text-xs font-bold text-[var(--jade)]">

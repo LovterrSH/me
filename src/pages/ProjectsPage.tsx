@@ -9,6 +9,7 @@ import {
   FolderGit2,
 } from 'lucide-react';
 import { WindowFrame } from '../components/WindowFrame';
+import { GitHubIcon } from '../components/BrandIcons';
 import { PROJECTS, type ProjectItem } from '../data/profile';
 import type { RouteId } from '../lib/router';
 
@@ -260,6 +261,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
                       rel="noreferrer"
                       className="btn-accent !py-1 !px-2.5 !text-[11px] no-underline"
                     >
+                      <GitHubIcon className="w-3.5 h-3.5" />
                       <span>GITHUB</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>

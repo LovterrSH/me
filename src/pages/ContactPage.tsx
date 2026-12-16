@@ -9,6 +9,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { WindowFrame } from '../components/WindowFrame';
+import { DiscordIcon, SocialBrandIcon } from '../components/BrandIcons';
 import { PROFILE, SOCIALS } from '../data/profile';
 import type { RouteId } from '../lib/router';
 
@@ -89,18 +90,22 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                     rel="noreferrer"
                     className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border border-[var(--line)] bg-[var(--sunk)] hover:border-[var(--accent)] transition-colors no-underline group"
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="seal-tag !text-[9px] !py-0.5 !px-1.5">{s.short}</span>
-                        <span className="font-mono-term text-xs font-semibold text-[var(--ink)] group-hover:text-[var(--accent-text)] transition-colors">
-                          {s.label}
-                        </span>
-                        <span className="font-mono-term text-[11px] text-[var(--mist)] truncate">
-                          {s.handle}
-                        </span>
-                      </div>
-                      <div className="font-mono-term text-[10px] text-[var(--ink-2)] mt-1 truncate">
-                        {s.note}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-7 h-7 rounded-[2px] border border-[var(--line)] bg-[var(--raised)] group-hover:border-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center shrink-0 transition-colors">
+                        <SocialBrandIcon id={s.id} className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-term text-xs font-semibold text-[var(--ink)] group-hover:text-[var(--accent-text)] transition-colors">
+                            {s.label}
+                          </span>
+                          <span className="font-mono-term text-[11px] text-[var(--mist)] truncate">
+                            {s.handle}
+                          </span>
+                        </div>
+                        <div className="font-mono-term text-[10px] text-[var(--ink-2)] mt-0.5 truncate">
+                          {s.note}
+                        </div>
                       </div>
                     </div>
                     <ExternalLink className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
@@ -110,10 +115,12 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                 <button
                   type="button"
                   onClick={() => copyValue(PROFILE.discord, 'discord')}
-                  className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border border-[var(--line)] bg-[var(--sunk)] hover:border-[var(--accent)] cursor-pointer transition-colors text-left"
+                  className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border border-[var(--line)] bg-[var(--sunk)] hover:border-[var(--accent)] cursor-pointer transition-colors text-left group"
                 >
-                  <div className="flex items-center gap-2 font-mono-term text-xs">
-                    <span className="seal-tag-subtle !text-[9px] !py-0.5 !px-1.5">DSC</span>
+                  <div className="flex items-center gap-2.5 font-mono-term text-xs">
+                    <span className="w-7 h-7 rounded-[2px] border border-[var(--line)] bg-[var(--raised)] group-hover:border-[var(--accent)] text-[var(--azure)] flex items-center justify-center shrink-0 transition-colors">
+                      <DiscordIcon className="w-4 h-4" />
+                    </span>
                     <span className="font-semibold text-[var(--ink)]">Discord</span>
                     <span className="text-[var(--ink-2)]">{PROFILE.discord}</span>
                   </div>
@@ -133,10 +140,12 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                 <button
                   type="button"
                   onClick={() => copyValue(PROFILE.email, 'email')}
-                  className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border border-[var(--line)] bg-[var(--sunk)] hover:border-[var(--accent)] cursor-pointer transition-colors text-left"
+                  className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border border-[var(--line)] bg-[var(--sunk)] hover:border-[var(--accent)] cursor-pointer transition-colors text-left group"
                 >
-                  <div className="flex items-center gap-2 font-mono-term text-xs min-w-0">
-                    <Mail className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+                  <div className="flex items-center gap-2.5 font-mono-term text-xs min-w-0">
+                    <span className="w-7 h-7 rounded-[2px] border border-[var(--line)] bg-[var(--raised)] group-hover:border-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center shrink-0 transition-colors">
+                      <Mail className="w-3.5 h-3.5" />
+                    </span>
                     <span className="text-[var(--ink)] truncate">{PROFILE.email}</span>
                   </div>
                   <span className="font-mono-term text-[10px] text-[var(--mist)] inline-flex items-center gap-1 shrink-0">

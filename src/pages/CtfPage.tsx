@@ -7,6 +7,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { WindowFrame } from '../components/WindowFrame';
+import { CtfTimeIcon } from '../components/BrandIcons';
 import { CTF_RECORDS, CTF_TEAM, type CtfRecord } from '../data/profile';
 import type { RouteId } from '../lib/router';
 
@@ -90,8 +91,9 @@ export function CtfPage({ onNavigate }: CtfPageProps) {
             href={CTF_TEAM.teamUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-[var(--accent-text)] hover:underline inline-flex items-center gap-1"
+            className="text-[var(--accent-text)] hover:underline inline-flex items-center gap-1.5"
           >
+            <CtfTimeIcon className="w-3.5 h-3.5" />
             <span>ctftime.org/team/305909</span>
             <ExternalLink className="w-3 h-3" />
           </a>

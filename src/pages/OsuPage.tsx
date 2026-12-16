@@ -8,6 +8,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { WindowFrame } from '../components/WindowFrame';
+import { OsuIcon, RobloxIcon } from '../components/BrandIcons';
 import { OSU_PROFILE, OSU_TOP_PLAYS, ROBLOX_PROFILE } from '../data/profile';
 import type { RouteId } from '../lib/router';
 
@@ -49,6 +50,7 @@ export function OsuPage({ onNavigate }: OsuPageProps) {
             rel="noreferrer"
             className="btn-accent !py-0.5 !px-2.5 !text-[10px] no-underline"
           >
+            <OsuIcon className="w-3.5 h-3.5" />
             <span>OSU! PROFILE</span>
             <ExternalLink className="w-3 h-3" />
           </a>
@@ -245,6 +247,7 @@ export function OsuPage({ onNavigate }: OsuPageProps) {
             rel="noreferrer"
             className="btn-term !py-0.5 !px-2 !text-[10px] no-underline"
           >
+            <RobloxIcon className="w-3 h-3 text-[var(--accent-text)]" />
             <span>OPEN ROBLOX</span>
             <ExternalLink className="w-3 h-3" />
           </a>

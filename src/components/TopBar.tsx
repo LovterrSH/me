@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  FolderGit2,
+  Home,
+  Mail,
   Menu,
   Moon,
   Pause,
@@ -8,10 +11,13 @@ import {
   SkipForward,
   Sun,
   Terminal,
+  User,
   Volume2,
   VolumeX,
+  Wrench,
   X,
 } from 'lucide-react';
+import { CtfTimeIcon, OsuIcon } from './BrandIcons';
 import { ROUTES, getRouteMeta, type RouteId } from '../lib/router';
 import { bgmEngine, formatTime } from '../lib/audio';
 
@@ -28,6 +34,26 @@ interface TopBarProps {
   onToggleBgm: () => void;
   onNextBgm: () => void;
   onToggleMute: () => void;
+}
+
+function NavRouteIcon({ id }: { id: RouteId }) {
+  const cls = 'w-3 h-3 shrink-0 opacity-85';
+  switch (id) {
+    case 'home':
+      return <Home className={cls} />;
+    case 'about':
+      return <User className={cls} />;
+    case 'projects':
+      return <FolderGit2 className={cls} />;
+    case 'ctf':
+      return <CtfTimeIcon className={cls} />;
+    case 'osu':
+      return <OsuIcon className={cls} />;
+    case 'tools':
+      return <Wrench className={cls} />;
+    case 'contact':
+      return <Mail className={cls} />;
+  }
 }
 
 export function TopBar({
@@ -117,6 +143,13 @@ export function TopBar({
                       : 'bg-transparent text-[var(--ink-2)] border-transparent hover:bg-[var(--raised)] hover:border-[var(--line)] hover:text-[var(--ink)]'
                   }`}
                 >
+                  <span
+                    className={`inline-flex items-center ${
+                      active ? 'opacity-90' : 'text-[var(--accent-text)]'
+                    }`}
+                  >
+                    <NavRouteIcon id={item.id} />
+                  </span>
                   <span
                     className={`text-[9.5px] 2xl:text-[10px] tracking-wider ${
                       active ? 'opacity-90' : 'text-[var(--accent-text)]'
@@ -234,6 +267,7 @@ export function TopBar({
                       : 'bg-[var(--sunk)] text-[var(--ink-2)] border-[var(--line)] hover:text-[var(--ink)]'
                   }`}
                 >
+                  <NavRouteIcon id={item.id} />
                   <span className="opacity-80">{item.sec}</span>
                   <span>{item.cmd}</span>
                 </button>
